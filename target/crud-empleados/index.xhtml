@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Empleados</title>
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{loginBean.checkLogin}" />
+    </f:metadata>
+</h:head>
+<h:body>
+    <h:form id="empleadosForm">
+        <p:growl id="msgs"/>
+        
+        <!-- Botón de logout -->
+        <p:commandButton value="Logout" action="#{loginBean.logout}" 
+                         style="float: right; margin-bottom: 10px;" 
+                         immediate="true"/>
+        
+        <!-- Resto del formulario... -->
+        <h:panelGrid columns="2">
+            <h:outputLabel value="Nombre:" for="nombre"/>
+            <p:inputText id="nombre" value="#{empleadoBean.seleccionado.nombre}"/>
+            <h:outputLabel value="Dirección:" for="direccion"/>
+            <p:inputText id="direccion" value="#{empleadoBean.seleccionado.direccion}"/>
+            <h:outputLabel value="Teléfono:" for="telefono"/>
+            <p:inputText id="telefono" value="#{empleadoBean.seleccionado.telefono}"/>
+        </h:panelGrid>
+        <p:commandButton value="Guardar" actionListener="#{empleadoBean.guardar}"
+                         update=":empleadosForm:tabla :empleadosForm:msgs" 
+                         style="margin-right: 10px;"/>
+        <p:commandButton value="Nuevo" actionListener="#{empleadoBean.nuevo}" 
+                         update=":empleadosForm" immediate="true"
+                         styleClass="ui-button-secondary"/>
+        
+        <!-- Tabla de empleados -->
+        <p:dataTable id="tabla" value="#{empleadoBean.empleados}" var="e">
+            <p:column headerText="Clave">#{e.clave}</p:column>
+            <p:column headerText="Nombre">#{e.nombre}</p:column>
+            <p:column headerText="Acciones">
+                <p:commandButton value="Editar" update=":empleadosForm"
+                                 style="margin-right: 5px;">
+                    <f:setPropertyActionListener value="#{e}"
+                                                 target="#{empleadoBean.seleccionado}"/>
+                </p:commandButton>
+                <p:commandButton value="Eliminar"
+                                 actionListener="#{empleadoBean.eliminar}" 
+                                 update=":empleadosForm:tabla :empleadosForm:msgs">
+                    <f:setPropertyActionListener value="#{e}"
+                                                 target="#{empleadoBean.seleccionado}"/>
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+    </h:form>
+</h:body>
+</html>
